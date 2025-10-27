@@ -401,6 +401,107 @@ message GetLastMessageResp {
   map<string,sdkws.MsgData> msgs = 1;
 }
 
+// Group read status message types
+message GroupReadDetail {
+  string id = 1;
+  string conversationID = 2;
+  int64 seq = 3;
+  string readerUserID = 4;
+  string readerUserName = 5;
+  string readerNickname = 6;
+  string readerAvatar = 7;
+  int64 readTime = 8;
+  int32 readPlatform = 9;
+  int64 createdTime = 10;
+}
+
+message GroupReadStats {
+  string id = 1;
+  string conversationID = 2;
+  int64 seq = 3;
+  int32 readCount = 4;
+  int32 displayCount = 5;
+  bool isOverLimit = 6;
+  int64 lastUpdatedTime = 7;
+  int64 createdTime = 8;
+}
+
+message GroupReadConfig {
+  string id = 1;
+  string configType = 2;
+  string groupID = 3;
+  int32 readCountLimit = 4;
+  bool isEnabled = 5;
+  int64 createdTime = 6;
+  int64 updatedTime = 7;
+  string createdBy = 8;
+  string updatedBy = 9;
+}
+
+// Group read status request/response messages
+message RecordGroupReadStatusReq {
+  string conversationID = 1;
+  int64 seq = 2;
+  string userID = 3;
+  int64 readTime = 4;
+  int32 platform = 5;
+}
+
+message RecordGroupReadStatusResp {
+  GroupReadStats readStats = 1;
+}
+
+message GetGroupMessageReadStatusReq {
+  string conversationID = 1;
+  int64 seq = 2;
+}
+
+message GetGroupMessageReadStatusResp {
+  GroupReadStats readStats = 1;
+}
+
+message GetGroupMessageReadDetailsReq {
+  string conversationID = 1;
+  int64 seq = 2;
+  int32 pageNumber = 3;
+  int32 showNumber = 4;
+}
+
+message GetGroupMessageReadDetailsResp {
+  repeated GroupReadDetail readDetails = 1;
+  int32 total = 2;
+}
+
+message GetGroupReadCountLimitReq {
+  string configType = 1; // "system" or "group"
+  string groupID = 2;    // Required when configType is "group"
+}
+
+message GetGroupReadCountLimitResp {
+  GroupReadConfig config = 1;
+}
+
+message SetGroupReadCountLimitReq {
+  string configType = 1;
+  string groupID = 2;
+  int32 readCountLimit = 3;
+  bool isEnabled = 4;
+  string operatorUserID = 5;
+}
+
+message SetGroupReadCountLimitResp {
+  GroupReadConfig config = 1;
+}
+
+message BatchRecordGroupReadStatusReq {
+  repeated RecordGroupReadStatusReq requests = 1;
+}
+
+message BatchRecordGroupReadStatusResp {
+  repeated GroupReadStats readStats = 1;
+  repeated string failedConversationIDs = 2;
+}
+
 service msg {
   //获取最小最大seq（包括用户的，以及指定群组的）
   rpc GetMaxSeq(sdkws.GetMaxSeqReq) returns (sdkws.GetMaxSeqResp);
@@ -457,4 +558,12 @@ service msg {
   rpc SetUserConversationMinSeq(SetUserConversationMinSeqReq) returns (SetUserConversationMinSeqResp);
   rpc GetLastMessageSeqByTime(GetLastMessageSeqByTimeReq) returns (GetLastMessageSeqByTimeResp);
   rpc GetLastMessage(GetLastMessageReq) returns (GetLastMessageResp);
+
+  // Group read status tracking
+  rpc RecordGroupReadStatus(RecordGroupReadStatusReq) returns (RecordGroupReadStatusResp);
+  rpc GetGroupMessageReadStatus(GetGroupMessageReadStatusReq) returns (GetGroupMessageReadStatusResp);
+  rpc GetGroupMessageReadDetails(GetGroupMessageReadDetailsReq) returns (GetGroupMessageReadDetailsResp);
+  rpc GetGroupReadCountLimit(GetGroupReadCountLimitReq) returns (GetGroupReadCountLimitResp);
+  rpc SetGroupReadCountLimit(SetGroupReadCountLimitReq) returns (SetGroupReadCountLimitResp);
+  rpc BatchRecordGroupReadStatus(BatchRecordGroupReadStatusReq) returns (BatchRecordGroupReadStatusResp);
 }
